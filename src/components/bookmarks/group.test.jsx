@@ -83,4 +83,20 @@ describe("components/bookmarks/group", () => {
       expect(panel.style.height).toBe("0px");
     });
   });
+
+  it("uses a fixed column width and no grow when maxColumns is set", () => {
+    const { container } = render(
+      <BookmarksGroup bookmarks={{ name: "B", bookmarks: [] }} layout={{}} maxColumns={3} maxGroupColumns={8} />,
+    );
+    const cls = container.querySelector(".bookmark-group").className;
+    expect(cls).toContain("lg:basis-1/3");
+    expect(cls).toContain("grow-0");
+    expect(cls).not.toContain("xl:basis-1/6");
+    expect(cls).not.toContain("3xl:basis-1/8");
+  });
+
+  it("keeps the default widths when maxColumns is unset", () => {
+    const { container } = render(<BookmarksGroup bookmarks={{ name: "B", bookmarks: [] }} layout={{}} />);
+    expect(container.querySelector(".bookmark-group").className).toContain("xl:basis-1/6");
+  });
 });

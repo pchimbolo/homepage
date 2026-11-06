@@ -24,6 +24,7 @@ import { ThemeContext } from "utils/contexts/theme";
 import { bookmarksResponse, servicesResponse, widgetsResponse } from "utils/config/api-response";
 import { getSettings } from "utils/config/config";
 import useWindowFocus from "utils/hooks/window-focus";
+import { columnMap, parseColumns } from "utils/layout/columns";
 import createLogger from "utils/logger";
 import themes from "utils/styles/themes";
 
@@ -251,6 +252,7 @@ function Home({ initialSettings }) {
   const [searching, setSearching] = useState(false);
   const [searchString, setSearchString] = useState("");
   const headerStyle = settings?.headerStyle || "underlined";
+  const maxWidgetColumns = parseColumns(settings?.maxWidgetColumns);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -352,6 +354,7 @@ function Home({ initialSettings }) {
                   layout={settings.layout?.[group.name]}
                   disableCollapse={settings.disableCollapse}
                   maxGroupColumns={settings.maxBookmarkGroupColumns ?? settings.maxGroupColumns}
+                  maxColumns={parseColumns(settings.maxBookmarkGroupColumns)}
                   groupsInitiallyCollapsed={settings.groupsInitiallyCollapsed}
                 />
               ),
@@ -381,6 +384,7 @@ function Home({ initialSettings }) {
                 layout={settings.layout?.[group.name]}
                 disableCollapse={settings.disableCollapse}
                 maxGroupColumns={settings.maxBookmarkGroupColumns ?? settings.maxGroupColumns}
+                maxColumns={parseColumns(settings.maxBookmarkGroupColumns)}
                 groupsInitiallyCollapsed={settings.groupsInitiallyCollapsed}
                 bookmarksStyle={settings.bookmarksStyle}
               />
@@ -466,21 +470,38 @@ function Home({ initialSettings }) {
           <div id="widgets-wrap" className={classNames("flex flex-row w-full flex-wrap justify-between gap-x-2")}>
             {widgets && (
               <>
-                {widgets
-                  .filter((widget) => !rightAlignedWidgets.includes(widget.type))
-                  .map((widget, i) => (
-                    <Widget
-                      key={i}
-                      widget={widget}
-                      style={{ header: headerStyle, isRightAligned: false, cardBlur: settings.cardBlur }}
-                    />
-                  ))}
+                {(() => {
+                  const leftWidgets = widgets
+                    .filter((widget) => !rightAlignedWidgets.includes(widget.type))
+                    .map((widget, i) => (
+                      <Widget
+                        key={i}
+                        widget={widget}
+                        style={{ header: headerStyle, isRightAligned: false, cardBlur: settings.cardBlur }}
+                      />
+                    ));
+                  // With maxWidgetColumns set, left widgets wrap onto a new row after N columns
+                  return maxWidgetColumns ? (
+                    <div
+                      id="information-widgets-left"
+                      className={classNames("grid grow items-center gap-x-2", columnMap[maxWidgetColumns])}
+                    >
+                      {leftWidgets}
+                    </div>
+                  ) : (
+                    leftWidgets
+                  );
+                })()}
 
                 <div
                   id="information-widgets-right"
                   className={classNames(
-                    "m-auto flex flex-wrap grow sm:basis-auto justify-between md:justify-end",
-                    "m-auto flex flex-wrap grow sm:basis-auto justify-between md:justify-end gap-x-2",
+                    maxWidgetColumns
+                      ? [
+                          "m-auto grid grow sm:basis-auto items-center justify-items-end gap-x-2",
+                          columnMap[maxWidgetColumns],
+                        ]
+                      : "m-auto flex flex-wrap grow sm:basis-auto justify-between md:justify-end gap-x-2",
                   )}
                 >
                   {widgets

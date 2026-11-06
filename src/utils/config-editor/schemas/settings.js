@@ -10,6 +10,11 @@ const fields = [
   { key: "disableCollapse", label: "Disable Collapse", type: "boolean" },
   { key: "fullWidth", label: "Full Width", type: "boolean" },
   { key: "fiveColumns", label: "Five Columns", type: "boolean" },
+  { key: "maxGroupColumns", label: "Max Service Group Columns (wide screens)", type: "number", placeholder: "6" },
+  { key: "maxBookmarkGroupColumns", label: "Max Bookmark Group Columns (1-8)", type: "number", placeholder: "auto" },
+  { key: "maxWidgetColumns", label: "Max Widget Columns (1-8)", type: "number", placeholder: "auto" },
+  { key: "bookmarksStyle", label: "Bookmarks Style", type: "select", options: ["icons"] },
+  { key: "useEqualHeights", label: "Equal Height Service Cards", type: "boolean" },
   { key: "disableIndexing", label: "Disable Search Indexing", type: "boolean" },
 ];
 

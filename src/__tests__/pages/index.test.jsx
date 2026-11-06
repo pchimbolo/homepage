@@ -530,4 +530,32 @@ describe("pages/index Home behavior", () => {
     const rightAligned = state.widgetCalls.filter((c) => c.style?.isRightAligned).map((c) => c.widget.type);
     expect(rightAligned).toEqual(["search"]);
   });
+
+  it("lays out left and right widgets as separate grids when maxWidgetColumns is set", async () => {
+    state.servicesData = [];
+    state.bookmarksData = [];
+    state.widgetsData = [{ type: "resources" }, { type: "logo" }, { type: "search" }, { type: "datetime" }];
+
+    await renderIndex({
+      initialSettings: { title: "Homepage", layout: {} },
+      settings: { title: "Homepage", layout: {}, maxWidgetColumns: 3 },
+    });
+
+    expect(document.querySelector("#information-widgets-left")?.className).toContain("lg:grid-cols-3");
+    expect(document.querySelector("#information-widgets-right")?.className).toContain("lg:grid-cols-3");
+  });
+
+  it("keeps the default flex widget layout when maxWidgetColumns is unset", async () => {
+    state.servicesData = [];
+    state.bookmarksData = [];
+    state.widgetsData = [{ type: "resources" }, { type: "search" }];
+
+    await renderIndex({
+      initialSettings: { title: "Homepage", layout: {} },
+      settings: { title: "Homepage", layout: {} },
+    });
+
+    expect(document.querySelector("#information-widgets-left")).toBeNull();
+    expect(document.querySelector("#information-widgets-right")?.className).toContain("flex-wrap");
+  });
 });
