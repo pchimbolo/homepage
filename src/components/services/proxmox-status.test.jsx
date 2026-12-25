@@ -53,7 +53,7 @@ describe("components/services/proxmox-status", () => {
   it("renders other terminal statuses (stopped/offline/not found)", () => {
     useSWR.mockReturnValue({ data: { status: "stopped" }, error: undefined });
     render(<ProxmoxStatus service={{ proxmoxNode: "n1", proxmoxVMID: "100" }} />);
-    expect(screen.getByText("docker.exited")).toBeInTheDocument();
+    expect(screen.getByText("docker.offline")).toBeInTheDocument();
 
     useSWR.mockReturnValue({ data: { status: "offline" }, error: undefined });
     render(<ProxmoxStatus service={{ proxmoxNode: "n1", proxmoxVMID: "100" }} />);

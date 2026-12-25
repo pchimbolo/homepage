@@ -1,10 +1,12 @@
 /* eslint-disable react/no-array-index-key */
 import classNames from "classnames";
 import BookmarksGroup from "components/bookmarks/group";
+import EditBanner from "components/edit-mode/edit-banner";
 import ErrorBoundary from "components/errorboundry";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
 import Tab, { slugifyAndEncode } from "components/tab";
+import EditModeToggle from "components/toggles/edit-mode";
 import Revalidate from "components/toggles/revalidate";
 import Widget from "components/widgets/widget";
 import { useTranslation } from "next-i18next";
@@ -17,6 +19,7 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { BiError } from "react-icons/bi";
 import useSWR, { SWRConfig } from "swr";
 import { ColorContext } from "utils/contexts/color";
+import { EditModeProvider } from "utils/contexts/edit-mode";
 import { SettingsContext } from "utils/contexts/settings";
 import { TabContext } from "utils/contexts/tab";
 import { ThemeContext } from "utils/contexts/theme";
@@ -411,7 +414,7 @@ function Home({ initialSettings }) {
   ]);
 
   return (
-    <>
+    <EditModeProvider>
       <Head>
         <title>{initialSettings.title || "Homepage"}</title>
         <meta
@@ -443,6 +446,8 @@ function Home({ initialSettings }) {
       </Head>
 
       <Script src="/api/config/custom.js" />
+
+      <EditBanner />
 
       <div
         className={classNames(
@@ -523,6 +528,7 @@ function Home({ initialSettings }) {
 
         <div id="footer" className="flex flex-col mt-auto p-8 w-full">
           <div id="style" className="flex w-full justify-end">
+            <EditModeToggle />
             <ConfigEditorToggle />
             {!settings?.color && <ColorToggle />}
             <Revalidate />
@@ -534,7 +540,7 @@ function Home({ initialSettings }) {
           </div>
         </div>
       </div>
-    </>
+    </EditModeProvider>
   );
 }
 

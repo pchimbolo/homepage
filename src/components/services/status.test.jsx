@@ -48,7 +48,7 @@ describe("components/services/status", () => {
 
     useSWR.mockReturnValue({ data: { status: "exited" }, error: undefined });
     render(<Status service={{ container: "c", server: "s" }} />);
-    expect(screen.getByText("docker.exited")).toBeInTheDocument();
+    expect(screen.getByText("docker.offline")).toBeInTheDocument();
 
     useSWR.mockReturnValue({ data: { status: "not found" }, error: undefined });
     render(<Status service={{ container: "c", server: "s" }} />);

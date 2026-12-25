@@ -42,6 +42,7 @@ function parseServicesToGroups(services) {
           ...entries[entryName],
           weight: entries[entryName].weight ?? (serviceGroupServices.length + 1) * 100, // default weight
           type: "service",
+          fromConfig: true, // defined in services.yaml, so the homepage Edit Mode may move/edit it
         });
       }
     });

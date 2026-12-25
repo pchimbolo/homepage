@@ -1,9 +1,11 @@
 import { Disclosure, Transition } from "@headlessui/react";
 import classNames from "classnames";
+import GroupHeader from "components/edit-mode/group-header";
 import ResolvedIcon from "components/resolvedicon";
 import List from "components/services/list";
 import { useEffect, useRef } from "react";
 import { MdKeyboardArrowDown } from "react-icons/md";
+import { useEditMode } from "utils/contexts/edit-mode";
 
 import { columnMap } from "../../utils/layout/columns";
 
@@ -17,6 +19,10 @@ export default function ServicesGroup({
   isSubgroup,
 }) {
   const panel = useRef();
+  const { editMode, dropTarget, groupDragOver, groupDrop, groupDropTarget, draggingGroup } = useEditMode();
+  const isDropTarget = editMode && dropTarget?.kind === "services" && dropTarget.group === group.name;
+  const sectionDrop = editMode && !isSubgroup && groupDropTarget?.name === group.name ? groupDropTarget.position : null;
+  const isDraggingSection = editMode && !isSubgroup && draggingGroup?.name === group.name;
 
   useEffect(() => {
     if (layout?.initiallyCollapsed ?? groupsInitiallyCollapsed) panel.current.style.height = `0`;
@@ -34,30 +40,38 @@ export default function ServicesGroup({
         layout?.style !== "row" && maxGroupColumns ? `3xl:basis-1/${maxGroupColumns}` : "",
         groupPadding,
         isSubgroup ? "subgroup" : "",
+        editMode && "edit-drop-zone",
+        isDropTarget && "edit-drop-group",
+        sectionDrop && `edit-section-drop-${sectionDrop}`,
+        isDraggingSection && "edit-item-dragging",
       )}
+      onDragOver={editMode ? (e) => groupDragOver(e, "services", group.name, isSubgroup) : undefined}
+      onDrop={editMode ? (e) => groupDrop(e, "services", group.name, isSubgroup) : undefined}
     >
       <Disclosure defaultOpen={!(layout?.initiallyCollapsed ?? groupsInitiallyCollapsed)}>
         {({ open }) => (
           <>
-            {layout?.header !== false && (
-              <Disclosure.Button disabled={disableCollapse} className="flex w-full select-none items-center group">
-                {layout?.icon && (
-                  <div className="shrink-0 mr-2 w-7 h-7 service-group-icon">
-                    <ResolvedIcon icon={layout.icon} />
-                  </div>
-                )}
-                <h2 className="flex text-theme-800 dark:text-theme-300 text-xl font-medium service-group-name">
-                  {group.name}
-                </h2>
-                <MdKeyboardArrowDown
-                  className={classNames(
-                    disableCollapse ? "hidden" : "",
-                    "transition-all opacity-0 group-hover:opacity-100 ml-auto text-theme-800 dark:text-theme-300 text-xl",
-                    open ? "" : "rotate-180",
+            <GroupHeader kind="services" name={group.name} isSubgroup={isSubgroup}>
+              {layout?.header !== false && (
+                <Disclosure.Button disabled={disableCollapse} className="flex w-full select-none items-center group">
+                  {layout?.icon && (
+                    <div className="shrink-0 mr-2 w-7 h-7 service-group-icon">
+                      <ResolvedIcon icon={layout.icon} />
+                    </div>
                   )}
-                />
-              </Disclosure.Button>
-            )}
+                  <h2 className="flex text-theme-800 dark:text-theme-300 text-xl font-medium service-group-name">
+                    {group.name}
+                  </h2>
+                  <MdKeyboardArrowDown
+                    className={classNames(
+                      disableCollapse ? "hidden" : "",
+                      "transition-all opacity-0 group-hover:opacity-100 ml-auto text-theme-800 dark:text-theme-300 text-xl",
+                      open ? "" : "rotate-180",
+                    )}
+                  />
+                </Disclosure.Button>
+              )}
+            </GroupHeader>
             <Transition
               // Otherwise the transition group does display: none and cancels animation
               className="block!"

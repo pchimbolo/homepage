@@ -29,6 +29,7 @@ export function IconField({ label, value, onChange, placeholder }) {
         </span>
         <input
           type="text"
+          autoComplete="off"
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder || "plex.png, sh-foo, or https://…"}
@@ -61,6 +62,7 @@ export function TextField({ label, value, onChange, placeholder, type = "text" }
       <label className="text-xs font-medium text-neutral-400">{label}</label>
       <input
         type={type}
+        autoComplete={type === "password" ? "new-password" : "off"}
         value={value || ""}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -110,6 +112,7 @@ export function NumberField({ label, value, onChange, placeholder }) {
       <label className="text-xs font-medium text-neutral-400">{label}</label>
       <input
         type="number"
+        autoComplete="off"
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}
         placeholder={placeholder}

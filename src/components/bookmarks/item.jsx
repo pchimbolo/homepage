@@ -1,17 +1,33 @@
 import classNames from "classnames";
+import ItemOverlay from "components/edit-mode/item-overlay";
 import ResolvedIcon from "components/resolvedicon";
 import { useContext } from "react";
+import { useEditMode } from "utils/contexts/edit-mode";
 import { SettingsContext } from "utils/contexts/settings";
 
-export default function Item({ bookmark, iconOnly = false }) {
+export default function Item({ bookmark, groupName, iconOnly = false }) {
   const description = bookmark.description ?? new URL(bookmark.href).hostname;
   const { settings } = useContext(SettingsContext);
+  const { editMode, dropTarget, dragging } = useEditMode();
+  const isDropBefore =
+    editMode &&
+    dropTarget?.kind === "bookmarks" &&
+    dropTarget.group === groupName &&
+    dropTarget.beforeName === bookmark.name;
+  const isDragging =
+    editMode && dragging?.kind === "bookmarks" && dragging.group === groupName && dragging.name === bookmark.name;
 
   return (
     <li
       key={bookmark.name}
       id={bookmark.id}
-      className={classNames("bookmark", iconOnly && "grid")}
+      className={classNames(
+        "bookmark",
+        iconOnly && "grid",
+        editMode && "edit-mode-item",
+        isDropBefore && "edit-drop-before",
+        isDragging && "edit-item-dragging",
+      )}
       data-name={bookmark.name}
     >
       <a
@@ -53,6 +69,7 @@ export default function Item({ bookmark, iconOnly = false }) {
           </div>
         )}
       </a>
+      {editMode && groupName && <ItemOverlay kind="bookmarks" group={groupName} name={bookmark.name} />}
     </li>
   );
 }

@@ -1,6 +1,8 @@
 import classNames from "classnames";
+import ItemOverlay from "components/edit-mode/item-overlay";
 import ResolvedIcon from "components/resolvedicon";
 import { useContext, useState } from "react";
+import { useEditMode } from "utils/contexts/edit-mode";
 import { SettingsContext } from "utils/contexts/settings";
 import Docker from "widgets/docker/component";
 import Kubernetes from "widgets/kubernetes/component";
@@ -20,6 +22,14 @@ export default function Item({ service, groupName, useEqualHeights }) {
   const statusStyle = service.statusStyle !== undefined ? service.statusStyle : settings.statusStyle;
   const [statsOpen, setStatsOpen] = useState(service.showStats);
   const [statsClosing, setStatsClosing] = useState(false);
+  const { editMode, dropTarget, dragging } = useEditMode();
+  const isDropBefore =
+    editMode &&
+    dropTarget?.kind === "services" &&
+    dropTarget.group === groupName &&
+    dropTarget.beforeName === service.name;
+  const isDragging =
+    editMode && dragging?.kind === "services" && dragging.group === groupName && dragging.name === service.name;
 
   // set stats to closed after 300ms
   const closeStats = () => {
@@ -33,7 +43,17 @@ export default function Item({ service, groupName, useEqualHeights }) {
   };
 
   return (
-    <li key={service.name} id={service.id} className="service" data-name={service.name || ""}>
+    <li
+      key={service.name}
+      id={service.id}
+      className={classNames(
+        "service",
+        editMode && "edit-mode-item",
+        isDropBefore && "edit-drop-before",
+        isDragging && "edit-item-dragging",
+      )}
+      data-name={service.name || ""}
+    >
       <div
         className={classNames(
           settings.cardBlur !== undefined && `backdrop-blur${settings.cardBlur.length ? "-" : ""}${settings.cardBlur}`,
@@ -188,6 +208,8 @@ export default function Item({ service, groupName, useEqualHeights }) {
         {service.widgets.map((widget) => (
           <Widget widget={widget} service={service} key={widget.index} />
         ))}
+
+        {editMode && <ItemOverlay kind="services" group={groupName} name={service.name} locked={!service.fromConfig} />}
       </div>
     </li>
   );
