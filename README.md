@@ -27,9 +27,9 @@
   <a href="https://paypal.me/phelpsben" title="Donate"><img alt="GitHub Sponsors" src="https://img.shields.io/github/sponsors/benphelps"></a>
 </p>
 
-# Custom Fork: Config Editor
+# Custom Fork: Config Editor & Edit Mode
 
-This fork adds a **web-based YAML config editor** accessible from the Homepage UI via a gear icon in the footer. It provides a visual way to manage all Homepage configuration files without manually editing YAML.
+This fork adds two ways to manage configuration from the Homepage UI without hand-editing YAML: a full **Config Editor** page (gear icon in the footer) and an in-place **Edit Mode** on the homepage itself (pencil icon in the footer).
 
 ### Config Editor Features
 
@@ -39,19 +39,48 @@ This fork adds a **web-based YAML config editor** accessible from the Homepage U
 - **Auto-backup** - Creates `.bak` files before every save, with one-click restore
 - **Live reload** - Automatically triggers Homepage revalidation after saving changes
 
-### Building the Custom Image
+### Edit Mode
+
+Toggle with the pencil icon; a banner with **Done** shows while active. Drops and clicks only act on config while Edit Mode is on.
+
+- **Move items** - Drag a service or bookmark to another section (services to services, bookmarks to bookmarks). A blue line marks the insert point; dropping on a section's empty space or header appends.
+- **Add from another tab** - Drop a link, address-bar URL, or Firefox tab onto a section. The server fetches the page's name and icon to prefill the Add dialog; nothing is saved until confirmed.
+- **Edit / delete items** - Click an item to edit Name, Icon (with icon browser), URL, Description, Open In (plus Abbreviation for bookmarks). All other keys (`widget`, `ping`, `proxmox*`, `weight`, ...) are in an Advanced Settings YAML box. The red trash badge deletes after confirmation.
+- **Reorder sections** - Drag a section by its header handle. Services and bookmark sections can be mixed; the order is written to `layout:` in `settings.yaml` (created on first use, existing per-section options kept), and the files' top-level order is synced to match.
+- **Rename sections** - Header pencil. Names must be unique across services and bookmarks; the matching `layout` key is renamed too.
+
+Notes:
+
+- Services discovered from Docker labels or Kubernetes are not in `services.yaml`, so they show a lock and cannot be moved, edited, or renamed here.
+- Edits use the `yaml` Document API, so comments and key order are preserved; each changed file gets a `.bak` copy first.
+- If a service has an explicit `weight`, Homepage sorts by weight, so drag order may not stick.
+
+APIs (`src/pages/api/config-editor/`):
+
+| Route | Purpose |
+| --- | --- |
+| `GET item?file=&group=&name=` | Raw props of one service/bookmark |
+| `POST item` | `action`: `move`, `add`, `update`, `delete` (logic in `utils/config-editor/item-ops.js`) |
+| `POST group` | `action`: `reorder` (full section order), `rename`; returns the new `layout` (`utils/config-editor/group-ops.js`) |
+| `GET page-info?url=` | Title, site name and best icon for a dropped link |
+
+> The config editor and Edit Mode write APIs have no authentication; only the `HOMEPAGE_ALLOWED_HOSTS` check applies. Restrict access at the proxy (e.g. Cloudflare Access) if the dashboard is publicly reachable.
+
+### Building and Deploying
+
+Deployment files live in `deploy/`. The image build runs the config-editor tests as a gate before compiling.
 
 ```bash
-cd ~/dockers/homepage
-sudo docker compose build
-sudo docker compose up -d
+~/dockers/homepage/homepage-src/deploy/deploy.sh   # build, test, deploy, wait for healthy
 ```
 
 ### Pulling Upstream Updates
 
 ```bash
-~/dockers/homepage/update.sh
+~/dockers/homepage/homepage-src/deploy/update.sh   # merge upstream/main into config-editor, then stop
 ```
+
+Then run `deploy.sh`.
 
 ---
 
